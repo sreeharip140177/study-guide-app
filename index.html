@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Study Guide Search App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e8ecf3, #f6f9fc);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 750px;
+      width: 100%;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    p {
+      text-align: center;
+      color: #555;
+    }
+
+    input {
+      width: 70%;
+      padding: 12px;
+      border: 2px solid #0078ff;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px 20px;
+      background: #0078ff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    button:hover {
+      background: #005fd4;
+    }
+
+    #result {
+      margin-top: 25px;
+      padding: 20px;
+      background: #f8faff;
+      border-left: 4px solid #0078ff;
+      border-radius: 10px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    a {
+      color: #0078ff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>📚 Study Guide Search App</h2>
+    <p>Search any subject to get information and videos</p>
+
+    <input id="searchInput" placeholder="e.g. Photosynthesis, Algebra">
+    <button onclick="searchTopic()">Search</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function searchTopic() {
+      const topic = document.getElementById("searchInput").value.trim();
+      const result = document.getElementById("result");
+
+      if (!topic) {
+        result.innerHTML = "<p>Please enter a topic.</p>";
+        return;
+      }
+
+      result.innerHTML = "<p>Loading...</p>";
+
+      const url =
+        "https://en.wikipedia.org/api/rest_v1/page/summary/" +
+        encodeURIComponent(topic);
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data.type && data.type.includes("not_found")) {
+            result.innerHTML = "<p>No result found.</p>";
+            return;
+          }
+
+          const youtube =
+            "https://www.youtube.com/results?search_query=" +
+            encodeURIComponent(topic + " tutorial");
+
+          result.innerHTML = `
+            <div class="title">${data.title}</div>
+            <p>${data.extract}</p>
+            <p>
+              <a href="${data.content_urls.desktop.page}" target="_blank">
+                Read on Wikipedia
+              </a>
+            </p>
+            <p>
+              <a href="${youtube}" target="_blank">
+                Watch YouTube Videos
+              </a>
+            </p>
+          `;
+        })
+        .catch(() => {
+          result.innerHTML = "<p>Error loading data.</p>";
+        });
+    }
+
+    document.getElementById("searchInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        searchTopic();
+      }
+    });
+  </script>
+
+</body>
+</html>
